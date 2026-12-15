@@ -12,21 +12,20 @@
 - **聊天** — 会话、消息（文本、图片、语音、视频、文件、引用）、联系人、群组、搜索。
 - **通话** — 音频/视频通话、通话记录、离线推送自定义。
 
-摄像头、麦克风、美颜、音效与屏幕共享在各个场景中的用法一致。
-
 ## 目录
 
 - [快速开始](#快速开始)
   - [环境要求](#环境要求)
   - [安装](#安装)
-  - [获取 SDKAppID](#获取-sdkappid)
-  - [最简单的用法](#最简单的用法)
+- [支持平台](#支持平台)
 - [核心概念](#核心概念)
   - [全局能力与场景能力](#全局能力与场景能力)
   - [操作反馈](#操作反馈)
   - [状态与事件](#状态与事件)
 - [示例](#示例)
   - [准备工作](#准备工作)
+    - [开通服务](#开通服务)
+    - [生成 UserSig](#生成-usersig)
     - [登录并监听登录态事件](#登录并监听登录态事件)
   - [直播](#直播)
     - [直播推流](#直播推流)
@@ -48,10 +47,11 @@
     - [渲染参会成员画面](#渲染参会成员画面)
     - [预定会议](#预定会议)
   - [通用能力](#通用能力)
-    - [调节音量与切换设备](#调节音量与切换设备)
     - [开启美颜](#开启美颜)
     - [设置音效](#设置音效)
+    - [屏幕共享](#屏幕共享)
     - [播放背景音乐](#播放背景音乐)
+    - [调节音量与切换设备](#调节音量与切换设备)
 - [错误处理](#错误处理)
 - [桌面端媒体混流](#桌面端媒体混流)
 - [相关资源](#相关资源)
@@ -63,8 +63,10 @@
 
 ### 环境要求
 
-- Dart SDK `>=3.4.3 <4.0.0`，Flutter `>=3.3.0`。
-- Android `minSdk 21`（`compileSdk 34`）、iOS 12.0+、macOS 11.0+、Windows 与 OHOS；暂不支持 Web 与 Linux。
+| 项目 | 要求 |
+| --- | --- |
+| Dart / Flutter | Dart `>=3.4.3 <4.0.0`，Flutter `>=3.3.0` |
+| 平台 | Android `minSdk 21`（`compileSdk 34`）、iOS 12.0+、macOS 11.0+、Windows（x64，Windows 10/11）、OHOS（HarmonyOS 5.0.2(14) 及以上） |
 
 ### 安装
 
@@ -79,29 +81,11 @@ dependencies:
   atomic_x_core: ^5.4.0+1  # or the latest version on pub.dev
 ```
 
-### 获取 SDKAppID
+## 支持平台
 
-在 [TRTC 控制台](https://console.cloud.tencent.com/trtc/app) 创建应用，即可获得 `sdkAppID`。
-每位用户还需要你自己账号体系中的 `userID`，以及由服务端签发的 `userSig`；签发方式见
-[UserSig 安全鉴权](https://cloud.tencent.com/document/product/647/17275)。
-不要把签发 `userSig` 用的密钥放进客户端。
-
-### 最简单的用法
-
-```dart
-import 'package:atomic_x_core/atomicxcore.dart';
-
-Future<void> start() async {
-  final result = await LoginStore.shared.login(
-    sdkAppID: 1400000000,
-    userID: 'alice',
-    userSig: '<userSig>', // 由你的服务端生成
-  );
-  if (!result.isSuccess) return;
-
-  AtomicPusher.shared.startPush(PusherInfo(liveID: 'live_alice', liveName: 'My first live'));
-}
-```
+| 平台 | Android | iOS | Harmony | macOS | Windows |
+| --- | --- | --- | --- | --- | --- |
+| 是否支持 | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## 核心概念
 
@@ -149,25 +133,16 @@ ValueListenableBuilder<int>(
 );
 ```
 
-也可以用普通监听器观察状态，记得在 widget 销毁时用 `removeListener` 移除。
+相关能力：
 
-一次性业务事件使用监听器对象，下面的片段沿用上面的 `player` 实例。`AtomicPlayer`、`AtomicPusher`、
-`VoiceLounge`、`CallStore` 用 `addListener` / `removeListener` 注册，其余 Store 用
-`addXxxListener` / `removeXxxListener`（例如 `addLiveAudienceListener`）：
+| 需求 | 用法 |
+| --- | --- |
+| 观察状态变化 | `ValueListenableBuilder`，或 `addListener` / `removeListener` |
+| 一次性业务事件 | `PlayerListener`、`PusherListener`、`LiveAudienceListener` 等 |
+| 事件流 | `loginEventStream`、`groupEventStream`、`messageEventStream` |
 
-```dart
-final listener = PlayerListener(
-  seiReceived: (data) => print('SEI: ${data.length} bytes'),
-  playerError: (code, message) => print('播放错误 $code: $message'),
-  liveEnded: (reason) => print('直播结束: $reason'),
-  kickedOut: (reason, message) => print('被踢出: $message'),
-);
-player.addListener(listener);
-// 不再需要时移除。
-player.removeListener(listener);
-```
-
-少数领域直接暴露 `Stream`，例如 `loginEventStream`、`groupEventStream`、`messageEventStream`。
+一次性事件使用监听器对象：`AtomicPlayer`、`AtomicPusher`、`VoiceLounge`、`CallStore` 用
+`addListener` / `removeListener` 注册，其余 Store 用 `addXxxListener` / `removeXxxListener`。
 
 ## 示例
 
@@ -178,6 +153,22 @@ import 'package:atomic_x_core/atomicxcore.dart';
 ```
 
 ### 准备工作
+
+#### 开通服务
+
+登录需要 `sdkAppID` 与密钥（SecretKey）。请按
+[开通服务](https://cloud.tencent.com/document/product/647/105439) 文档创建应用并获取这两个值。
+
+#### 生成 UserSig
+
+`login` 不直接使用 SecretKey，而是使用由 `sdkAppID`、`userID` 和 SecretKey 计算出的签名 `userSig`。
+
+| 阶段 | 生成方式 |
+| --- | --- |
+| 调试 | 在 TRTC 控制台的 UserSig 生成工具中生成，或参考示例代码中的 `_generateTestUserSig` 在本地生成 |
+| 正式上线 | 由你的服务端生成并下发给客户端，SecretKey 只保存在服务端 |
+
+计算方法见 [UserSig 安全鉴权](https://cloud.tencent.com/document/product/647/17275)。
 
 #### 登录并监听登录态事件
 
@@ -196,16 +187,12 @@ final subscription = LoginStore.shared.loginEventStream.listen((event) {
   }
 });
 
-final result = await LoginStore.shared.login(
+await LoginStore.shared.login(
   sdkAppID: 1400000000,
   userID: 'alice',
   userSig: '<userSig>', // 由你的服务端生成
 );
 ```
-
-`setSelfInfo` 与 `setCertificateID` 是可选的：`setCertificateID(Map<String, String>)`
-用于配置各厂商的离线推送证书，可以在登录前调用（证书 ID 从
-[IM 控制台](https://console.cloud.tencent.com/im) 获取）。
 
 ### 直播
 
@@ -234,15 +221,18 @@ pusher.startPush(PusherInfo(
   liveName: 'My first live',
   coverURL: 'https://example.com/cover.jpg',
 ));
-pusher.setMetaData({'topic': 'music'});
 ```
 
-- `camera_front` 表示前置摄像头；关闭使用 `closeLocalMicrophone` 与 `closeLocalCamera`。
-- `startPush` / `stopPush` 创建与结束直播间，直播统计（`PusherSummary`）在 `PusherListener.liveEnded` 中回调。
-- `setMetaData` / `deleteMetaData` 写入与删除直播间元数据。
-- `updateConfig` 用于更新直播名称、公告、可见性、封面、背景与分类。
-- 推流状态见 `pusher.state`：`networkState`、`statistics`、`pusherInfo`、`totalViewerCount`。
-- 不再使用时调用 `release()` 释放推流器。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `openLocalCamera` | 打开前置摄像头；关闭用 `closeLocalMicrophone` / `closeLocalCamera` |
+| `startPush` / `stopPush` | 开始 / 结束直播，统计在 `PusherListener.liveEnded` 回调 |
+| `updateConfig` | 更新名称、公告、可见性、封面、背景与分类 |
+| `setMetaData` / `deleteMetaData` | 写入 / 删除直播间元数据 |
+| `pusher.state` | `networkState`、`statistics`、`pusherInfo`、`totalViewerCount` |
+| `release()` | 释放推流器 |
 
 #### 直播观看
 
@@ -258,45 +248,37 @@ final view = AtomicLiveWidget(
 
 final player = AtomicPlayer();
 player.setView(view);
-player.addListener(PlayerListener(
-  playerError: (code, message) => print('$code: $message'),
-  liveEnded: (reason) => print('Live ended: $reason'),
-  kickedOut: (reason, message) => print('Kicked out: $message'),
-));
 
 // 可选：需要弹幕、礼物、点赞、观众列表等房内数据时才调用。
 // await player.joinChannel(liveID);
 player.startPlay('livekit://liveid=$liveID'); // liveID：直播间 ID
 ```
 
-- `startPlay` 开始播放该直播间的流，播放**不需要**调用 `joinChannel`。
-- 只有在需要房内数据（弹幕、礼物、点赞、观众列表等按直播间 ID 组织的能力）时才调用 `joinChannel`，离开时用 `leaveChannel`。
-- **直播预览**（不调用 `joinChannel` 直接 `startPlay`）要求 `sdkAppID` 开通对应套餐；未开通时播放会返回
-  `the package you purchased does not support this ability`。套餐说明见
-  [TRTC 套餐包文档](https://cloud.tencent.com/document/product/647/105439)，可在
-  [TRTC 控制台](https://console.cloud.tencent.com/trtc/app) 开通。
-- `player.state.metaData` 是主播写入的直播间元数据。
-- `switchStream` 可切换清晰度，`getStreamList()` 返回可用清晰度。
-- 播放状态见 `player.state`：`playbackStatus`、`statistics`、`totalViewerCount`、`metaData`。
-- `liveState`（`liveList`、`liveListCursor`、`currentLive`）是响应式的；`LiveListStore.shared.reset()` 会清空缓存的列表状态。
+相关能力：
+
+直播预览（不进房直接 `startPlay`）要求 `sdkAppID` 开通对应套餐；未开通时返回 `the package you purchased does not support this ability`，见 [TRTC 套餐包文档](https://cloud.tencent.com/document/product/647/105439) 与 [TRTC 控制台](https://console.cloud.tencent.com/trtc/app)。
+
+| 能力 | 说明 |
+| --- | --- |
+| `startPlay` | 播放直播流，不需要 `joinChannel` |
+| `joinChannel` / `leaveChannel` | 仅在需要弹幕、礼物、点赞、观众列表时调用 |
+| `switchStream` / `getStreamList()` | 切换 / 查看清晰度 |
+| `addListener` | 监听播放错误、直播结束、被踢出 |
+| `player.state` | `playbackStatus`、`statistics`、`totalViewerCount`、`metaData` |
 
 #### 切换布局模板
 
-更改布局使用通用的 `LiveListStore.shared.updateLiveInfo` 接口：设置 `LiveInfo.seatTemplate`，
-并传入 `ModifyFlag.seatTemplate`。更改后作用于整个直播间，所有观众看到的排布一致。
+更改布局使用 `CoGuestStore.setLayoutTemplate`，传入 `CoGuestLayoutTemplate` 中的常量即可；
+切换后直播间内所有观众看到的排布一致。
 
 ```dart
-await LiveListStore.shared.updateLiveInfo(
-  liveInfo: LiveInfo(liveID: liveID, seatTemplate: const VideoDynamicGrid9Seats()),
-  modifyFlagList: [ModifyFlag.seatTemplate],
-);
+final coGuest = CoGuestStore.create(liveID); // liveID：直播间 ID
+await coGuest.setLayoutTemplate(template: CoGuestLayoutTemplate.dynamicLayout);
 ```
 
-对外提供四种布局，模板 ID 与 `CoGuestLayoutTemplate` 中的常量一致
-（`dynamicLayout` 600、`floatLayout` 601、`gridLayout` 800、`columnLayout` 801）。
 下图中的数字即 SDK 使用的麦位序号。
 
-**`dynamicLayout`（600）/ `VideoDynamicGrid9Seats` — 竖屏动态等分宫格，最多 9 个麦位。**
+**`dynamicLayout`（600）— 竖屏动态等分宫格，最多 9 个麦位。**
 所有参与者共享等大格子；宫格随麦位数（1～9）自动重新排布，最后一行不满时居中显示。
 
 ```
@@ -317,7 +299,7 @@ await LiveListStore.shared.updateLiveInfo(
                        └────┴────┴────┘
 ```
 
-**`floatLayout`（601）/ `VideoDynamicFloat7Seats` — 主播全屏 + 右侧悬浮麦位，7 个麦位（1 主播 + 6 观众）。**
+**`floatLayout`（601）— 主播全屏 + 右侧悬浮麦位，7 个麦位（1 主播 + 6 观众）。**
 观众麦位为叠在主播画面上的小方块，沿右边缘垂直堆叠，按从下到上的顺序动态加入。
 
 ```
@@ -337,10 +319,9 @@ await LiveListStore.shared.updateLiveInfo(
 │                  │ 1 ││
 │                  └───┘│
 └───────────────────────┘
-Main: full screen  VS  Guests: right floating column x6
 ```
 
-**`gridLayout`（800）/ `VideoFixedGrid9Seats` — 竖屏固定等分 3×3 宫格，9 个麦位。**
+**`gridLayout`（800）— 竖屏固定等分 3×3 宫格，9 个麦位。**
 9 个槽位从一开始就全部绘制且保持不变，空槽位留白；布局不随麦位数变化重新排布。
 
 ```
@@ -351,10 +332,9 @@ Main: full screen  VS  Guests: right floating column x6
 ├────┼────┼────┤
 │ 7  │ 8  │ 9  │
 └────┴────┴────┘
-(always 3x3, empty slots stay blank)
 ```
 
-**`columnLayout`（801）/ `VideoFixedFloat7Seats` — 左侧大窗 + 右侧竖列麦位，7 个麦位（1 主播 + 6 观众）。**
+**`columnLayout`（801）— 左侧大窗 + 右侧竖列麦位，7 个麦位（1 主播 + 6 观众）。**
 左侧大窗（约 77% 宽度、全屏高度）为主区域，右侧 6 个小窗按单列垂直排列，槽位固定且并排显示。
 
 ```
@@ -371,13 +351,16 @@ Main: full screen  VS  Guests: right floating column x6
 │              ├───┤
 │              │ 6 │
 └──────────────┴───┘
-Main: left large window  VS  Guests: right column x6
 ```
 
 #### 发送弹幕、点赞与礼物
 
+房主和观众都可以使用弹幕、点赞与礼物。房主通过 `startPush` 开播时已自动进房，
+观众需要先调用 `joinChannel`。
+
 ```dart
-await player.joinChannel(liveID); // 弹幕、点赞、礼物需要先进入直播间
+// 仅观众需要；房主在 startPush 后已在房内。
+await player.joinChannel(liveID);
 
 final barrage = BarrageStore.create(liveID); // liveID：直播间 ID
 await barrage.sendTextMessage(text: 'Hello!', extensionInfo: {'color': '#FF0000'});
@@ -388,9 +371,20 @@ await LikeStore.create(liveID).sendLike(1);
 final gift = GiftStore.create(liveID);
 await gift.refreshUsableGifts();
 await gift.sendGift(giftID: 'gift-1', count: 1);
+await gift.sendGift(giftID: 'gift-1', count: 1, receiver: 'bob'); // 送给房主或麦上用户
 ```
 
-弹幕消息列表在 `barrage.barrageState.messageList`，可用礼物在 `gift.giftState`。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `sendTextMessage` / `sendCustomMessage` | 发送文本 / 自定义弹幕 |
+| `sendLike` | 点赞 |
+| `sendGift` | 送礼；`receiver` 可指定房主或麦上用户 |
+| `refreshUsableGifts` | 刷新可用礼物 |
+| `barrageState.messageList` | 弹幕消息列表 |
+| `giftState.usableGifts` | 可用礼物分类与列表 |
+| `onReceiveGiftWithReceiver` | 收礼事件，包含收礼人 |
 
 #### 管理观众与成员
 
@@ -401,9 +395,15 @@ await audience.setAdministrator(userID); // userID：目标用户 ID
 await audience.kickUserOutOfRoom(userID);
 ```
 
-- 观众状态见 `liveAudienceState`：`audienceList`、`audienceCount`、`adminList`、`messageBannedUserList`。
-- `setAdministrator` / `revokeAdministrator` 设置与撤销管理员，`kickUserOutOfRoom` 踢人，`disableSendMessage` 禁言。
-- 成员进出事件通过 `LiveAudienceListener` 接收。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `fetchAudienceList` | 拉取观众列表 |
+| `setAdministrator` / `revokeAdministrator` | 设置 / 撤销管理员 |
+| `kickUserOutOfRoom` / `disableSendMessage` | 踢人 / 禁言 |
+| `liveAudienceState` | `audienceList`、`audienceCount`、`adminList`、`messageBannedUserList` |
+| `LiveAudienceListener` | 成员进出事件 |
 
 #### 连麦与 PK
 
@@ -427,9 +427,13 @@ await battle.requestBattle(
 );
 ```
 
-- 观众连麦：`CoGuestStore` 的 `applyForSeat` / `cancelApplication` 申请与取消，`acceptApplication` / `rejectApplication` 处理申请，`inviteToSeat` 邀请，`disconnect` 下麦。
-- 主播跨房连麦：`CoHostStore` 的 `requestHostConnection`、`cancelHostConnection`、`acceptHostConnection`、`rejectHostConnection`、`exitHostConnection`。
-- PK 对战：`BattleStore` 的 `requestBattle`、`cancelBattleRequest`、`acceptBattle`、`rejectBattle`、`exitBattle`。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `CoGuestStore` | `applyForSeat`、`cancelApplication`、`acceptApplication` / `rejectApplication`、`inviteToSeat`、`disconnect` |
+| `CoHostStore` | `requestHostConnection`、`cancelHostConnection`、`acceptHostConnection`、`rejectHostConnection`、`exitHostConnection` |
+| `BattleStore` | `requestBattle`、`cancelBattleRequest`、`acceptBattle`、`rejectBattle`、`exitBattle` |
 
 ### 语聊房
 
@@ -451,8 +455,17 @@ final anotherLounge = VoiceLounge();
 anotherLounge.join(liveID); // liveID：语聊房 ID
 ```
 
-`VoiceLounge` 的方法都是同步 `void` 调用：通过 `lounge.state` 观察状态，通过 `LoungeListener`
-处理错误。`updateLoungeInfo`、`setMetaData` 与 `deleteMetaData` 用于管理语聊房信息。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `create` / `join` / `leave` / `end` | 创建、进入、离开、结束语聊房 |
+| `updateLoungeInfo` | 更新语聊房信息 |
+| `setMetaData` / `deleteMetaData` | 写入 / 删除语聊房元数据 |
+| `lounge.state` | 语聊房状态 |
+| `LoungeListener` | 错误回调 |
+
+`VoiceLounge` 的方法都是同步 `void` 调用。
 
 #### 邀请上麦与麦位管理
 
@@ -470,9 +483,18 @@ await seats.lockSeat(4); // 锁定麦位
 await seats.setSeatMode(SeatMode.apply); // 自由上麦 / 申请上麦模式
 ```
 
-- 申请与邀请：`applyForSeat`、`cancelApplication`、`acceptApplication` / `rejectApplication`、`inviteToSeat`、`cancelInvitation`、`acceptInvitation` / `rejectInvitation`。
-- 麦位管理：`takeSeat`、`leaveSeat`、`moveUserToSeat`（可配 `MoveSeatPolicy`）、`kickUserOutOfSeat`、`lockSeat` / `unlockSeat`、`muteMicrophone` / `unmuteMicrophone`、`closeRemoteMicrophone`。
-- `setSeatMode(SeatMode.free | SeatMode.apply)` 控制听众能否自由上麦；`setFeaturedHost` 可设置主咖。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `inviteToSeat` / `acceptInvitation` | 邀请听众上麦 / 接受邀请 |
+| `applyForSeat` / `acceptApplication` | 申请上麦 / 同意申请 |
+| `moveUserToSeat` | 移动麦位，可配 `MoveSeatPolicy` |
+| `kickUserOutOfSeat` | 踢下麦 |
+| `lockSeat` / `unlockSeat` | 锁定 / 解锁麦位 |
+| `muteMicrophone` / `unmuteMicrophone` / `closeRemoteMicrophone` | 静音 / 取消静音 / 静音远端麦位 |
+| `setSeatMode` | 自由上麦或申请上麦模式 |
+| `setFeaturedHost` | 设置主咖 |
 
 ### 聊天
 
@@ -487,11 +509,18 @@ await list.loadMessages();
 final messages = list.state.messageList.value;
 ```
 
-加载更早的消息用 `loadOlderMessages()`，`state.hasOlderMessages` 表示是否还有更多消息。
-其他消息负载还有 `ImageSendMessagePayload`、`AudioSendMessagePayload`、
-`VideoSendMessagePayload`、`FileSendMessagePayload`、`CustomSendMessagePayload`
-和 `FaceSendMessagePayload`；`SendMessageOption` 支持 @ 提醒、引用消息、已读回执与离线推送信息。
-对已有消息的操作使用 `MessageActionStore.create(message)`。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `sendMessage` | 发送消息，负载见下 |
+| `loadMessages` / `loadOlderMessages` | 加载消息 / 更早的消息 |
+| `state.hasOlderMessages` | 是否还有更早的消息 |
+| `MessageActionStore.create(message)` | 对已有消息操作 |
+
+其他消息负载：`ImageSendMessagePayload`、`AudioSendMessagePayload`、`VideoSendMessagePayload`、
+`FileSendMessagePayload`、`CustomSendMessagePayload`、`FaceSendMessagePayload`；
+`SendMessageOption` 支持 @ 提醒、引用消息、已读回执与离线推送。
 
 #### 加载会话列表
 
@@ -502,8 +531,16 @@ await conversations.loadMoreConversations();
 final list = conversations.state.conversationList.value;
 ```
 
-`state` 还提供 `hasMoreConversations` 与 `totalUnreadCount`。单个会话用 `markConversation`、
-`deleteConversation`、`pinConversation`、`clearConversationUnreadCount` 与 `setConversationDraft` 管理。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `loadConversations` / `loadMoreConversations` | 加载 / 加载更多会话 |
+| `state.hasMoreConversations` | 是否还有更多会话 |
+| `state.totalUnreadCount` | 总未读数 |
+| `markConversation` / `deleteConversation` | 标记已读 / 删除会话 |
+| `pinConversation` / `setConversationDraft` | 置顶 / 设置草稿 |
+| `clearConversationUnreadCount` | 清除未读数 |
 
 #### 管理联系人与群组
 
@@ -520,9 +557,14 @@ final members = GroupMemberStore.create(groupID: 'group_1');
 await members.loadMembers(roleList: []);
 ```
 
-- 联系人状态见 `ContactStore.shared.state`：`friendList`、`friendApplicationList`、`blackList`。
-- 群组状态见 `GroupStore.shared.state`：`joinedGroupList`、`applicationList`；群成员见 `GroupMemberStore.state.memberList`。
-- 群事件通过 `GroupStore.shared.groupEventStream` 接收。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `ContactStore.shared.state` | `friendList`、`friendApplicationList`、`blackList` |
+| `GroupStore.shared.state` | `joinedGroupList`、`applicationList` |
+| `GroupMemberStore.state.memberList` | 群成员 |
+| `GroupStore.shared.groupEventStream` | 群事件 |
 
 #### 搜索用户、群组与消息
 
@@ -532,8 +574,12 @@ await search.search(keywordList: ['alice']);
 final users = search.state.userList.value;
 ```
 
-搜索结果按类型分组放在 `state`：`userList`、`friendList`、`groupList`、`groupMemberList`
-与 `messageResults`；加载下一页用 `searchMore`。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `SearchStore.state` | `userList`、`friendList`、`groupList`、`groupMemberList`、`messageResults` |
+| `searchMore` | 加载下一页 |
 
 ### 会议
 
@@ -554,9 +600,18 @@ await participants.getParticipantList(null);
 await participants.setAdmin(userID); // userID：目标用户 ID
 ```
 
-- `joinRoom` 加入已有会议，`leaveRoom` 离开，`endRoom` 结束会议。
-- `RoomParticipantStore.create(roomID)` 管理参会成员：`getParticipantList`、`promoteAudienceToParticipant`、`setAdmin`、`kickUser`、`disableAllMessages` 等；成员状态在 `state`：`participantList`、`audienceList`、`localParticipant`。
-- 会议事件通过 `RoomListener` 与 `RoomParticipantListener` 接收。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `createAndJoinRoom` / `joinRoom` | 创建并加入 / 加入会议 |
+| `leaveRoom` / `endRoom` | 离开 / 结束会议 |
+| `RoomParticipantStore.create(roomID)` | 创建成员管理实例 |
+| `participants.state` | `participantList`、`audienceList`、`localParticipant` |
+| `RoomListener` / `RoomParticipantListener` | 会议与成员事件 |
+
+成员管理常用方法：`getParticipantList`、`promoteAudienceToParticipant`、`setAdmin`、`kickUser`、
+`disableAllMessages`。
 
 #### 渲染参会成员画面
 
@@ -571,8 +626,13 @@ final controller = RoomParticipantController.create(
 );
 ```
 
-把 `RoomParticipantWidget(controller: controller)` 放入 widget 树即可渲染该成员的画面。
-用 `updateStreamType` 在摄像头与屏幕共享之间切换，用 `updateParticipant` 切换显示的成员。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `RoomParticipantWidget(controller: ...)` | 放入 widget 树渲染成员画面 |
+| `updateStreamType` | 切换摄像头 / 屏幕共享 |
+| `updateParticipant` | 切换显示的成员 |
 
 #### 预定会议
 
@@ -588,24 +648,16 @@ await RoomStore.shared.scheduleRoom(
 );
 ```
 
-预定会议列表在 `RoomStore.shared.state.scheduledRoomList`，通过 `getScheduledRoomList`、
-`updateScheduledRoom`、`cancelScheduledRoom`、`addScheduledAttendees` 与 `removeScheduledAttendees` 管理。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `state.scheduledRoomList` | 预定会议列表 |
+| `getScheduledRoomList` | 拉取预定会议 |
+| `updateScheduledRoom` / `cancelScheduledRoom` | 修改 / 取消预定 |
+| `addScheduledAttendees` / `removeScheduledAttendees` | 添加 / 移除参会人 |
 
 ### 通用能力
-
-#### 调节音量与切换设备
-
-```dart
-final devices = DeviceStore.shared;
-devices.setMicrophoneVolume(80);
-devices.setSpeakerVolume(60);
-devices.setCurrentSpeaker(devices.state.speakerList.value.first);
-devices.setCurrentCamera(devices.state.cameraList.value.first);
-```
-
-- 音量在 `state.microphoneVolume` 与 `state.speakerVolume`，当前设备在 `state.currentMicrophone`、`state.currentSpeaker`、`state.currentCamera`。
-- 设备列表在 `state.microphoneList`、`state.speakerList`、`state.cameraList`；麦克风设备仅桌面端可选。
-- `switchCamera` 切换摄像头，`updateVideoQuality` 调整画质。
 
 #### 开启美颜
 
@@ -616,7 +668,13 @@ beauty.setWhitenessLevel(0.5);
 beauty.setRuddyLevel(0.3);
 ```
 
-当前档位在 `baseBeautyState`：`smoothLevel`、`whitenessLevel`、`ruddyLevel`；`reset()` 恢复默认。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `setSmoothLevel` / `setWhitenessLevel` / `setRuddyLevel` | 设置磨皮 / 美白 / 红润 |
+| `baseBeautyState` | 当前档位 |
+| `reset()` | 恢复默认 |
 
 #### 设置音效
 
@@ -628,7 +686,31 @@ effect.setVoiceEarMonitorEnable(true);
 effect.setVoiceEarMonitorVolume(60);
 ```
 
-当前设置在 `audioEffectState`：`audioChangerType`、`audioReverbType`、`isEarMonitorOpened`、`earMonitorVolume`；`reset()` 恢复默认。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `setAudioChangerType` / `setAudioReverbType` | 变声 / 混响 |
+| `setVoiceEarMonitorEnable` / `setVoiceEarMonitorVolume` | 耳返开关 / 音量 |
+| `audioEffectState` | 当前设置 |
+| `reset()` | 恢复默认 |
+
+#### 屏幕共享
+
+```dart
+final screen = ScreenShareStore.shared;
+screen.startScreenShare();
+screen.stopScreenShare();
+```
+
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `startScreenShare` | 开始共享；iOS 传 `iOSAppGroup`，桌面端传 `sourceId` |
+| `getShareSources()` | 桌面端枚举可共享的屏幕 / 窗口 |
+| `stopScreenShare` | 停止共享 |
+| `state.screenStatus` | 共享状态 |
 
 #### 播放背景音乐
 
@@ -641,8 +723,38 @@ music.resumePlay();
 music.stopPlay();
 ```
 
-播放状态在 `musicState`：`playStatus`、`playProgress`、`totalDuration`、`musicVolume`。
-`seek` 跳转进度，`setPitch` 调整音调；播放完成与错误通过 `MusicListener` 接收。
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `startPlay` / `stopPlay` | 开始 / 停止播放 |
+| `pausePlay` / `resumePlay` | 暂停 / 继续播放 |
+| `setMusicVolume` | 设置音量 |
+| `seek` / `setPitch` | 跳转进度 / 调整音调 |
+| `musicState` | `playStatus`、`playProgress`、`totalDuration`、`musicVolume` |
+| `MusicListener` | 播放完成与错误 |
+
+#### 调节音量与切换设备
+
+```dart
+final devices = DeviceStore.shared;
+devices.setMicrophoneVolume(80);
+devices.setSpeakerVolume(60);
+devices.setCurrentSpeaker(devices.state.speakerList.value.first);
+devices.setCurrentCamera(devices.state.cameraList.value.first);
+```
+
+相关能力：
+
+| 能力 | 说明 |
+| --- | --- |
+| `setMicrophoneVolume` / `setSpeakerVolume` | 设置麦克风 / 扬声器音量 |
+| `setCurrentSpeaker` / `setCurrentCamera` | 切换扬声器 / 摄像头 |
+| `switchCamera` | 前后摄像头切换 |
+| `updateVideoQuality` | 调整画质 |
+| `state.microphoneVolume` / `state.speakerVolume` | 当前音量 |
+| `state.currentMicrophone` / `state.currentSpeaker` / `state.currentCamera` | 当前设备 |
+| `state.microphoneList` / `state.speakerList` / `state.cameraList` | 设备列表（麦克风列表仅桌面端） |
 
 ## 错误处理
 
@@ -655,12 +767,13 @@ if (!result.isSuccess) {
 }
 ```
 
-返回 `void` 的接口（如 `AtomicPlayer.startPlay`、`AtomicPusher.startPush`
-和 `VoiceLounge` 的方法）通过 `PlayerListener`、`PusherListener`、`LoungeListener`
-报告错误；`DeviceState` 以 `ValueListenable<DeviceError>` 暴露
-`microphoneLastError` / `cameraLastError`。`callExperimentalAPI` 接收
-`ExperimentalAPICallback = void Function(int code, String message, String jsonStr)`，
-`subscribeExperimentalEvent` 返回的 `SubscriptionToken` 需传给 `unsubscribeExperimentalEvent`。
+错误处理方式：
+
+| 场景 | 错误获取方式 |
+| --- | --- |
+| 返回 `void` 的接口（`startPlay`、`startPush`、`VoiceLounge`） | `PlayerListener`、`PusherListener`、`LoungeListener` |
+| 设备错误 | `DeviceState.microphoneLastError` / `cameraLastError` |
+| 实验接口 | `callExperimentalAPI`、`subscribeExperimentalEvent` / `unsubscribeExperimentalEvent` |
 
 ## 桌面端媒体混流
 

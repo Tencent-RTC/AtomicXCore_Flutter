@@ -9,8 +9,8 @@ repository: https://github.com/Tencent-RTC/AtomicXCore_Flutter
 issue_tracker: https://github.com/Tencent-RTC/AtomicXCore_Flutter/issues
 documentation: https://pub.dev/documentation/atomic_x_core/latest/
 topics:
-  - live-streaming
-  - voice-room
+  - live
+  - voice
   - call
   - conference
   - chat
