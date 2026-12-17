@@ -2,16 +2,17 @@
 
 English | [简体中文](https://github.com/Tencent-RTC/AtomicXCore_Flutter/blob/main/README-ZH.md)
 
-Add live streaming, voice rooms, conferences, calls and chat to a Flutter app without building the
-signaling and media infrastructure yourself. `atomic_x_core` provides the common features these
-scenarios need, ready to use: start a live stream, watch one, connect with guests, send gifts,
-manage participants, run a voice room with seats, hold a conference, or make an audio/video call.
+Build live streaming, voice rooms, conferences, calls and chat into a Flutter application without
+building a signaling system or media services of your own. `atomic_x_core` provides prebuilt
+capabilities for these scenarios — host streaming, audience playback, co-guest interaction, gifts,
+participant management, voice-room seat features, multi-person conferences and audio/video calls —
+ready to use out of the box.
 
-- **Live** — live list, push and playback, co-guest, cross-room connection, PK battles, barrage, likes, gifts and statistics.
-- **Voice lounge** — voice rooms, seats, invitations, seat management and background music.
-- **Conference** — create and join a conference, participant management, member video, scheduled conferences.
-- **Chat** — conversations, messages (text, image, audio, video, file, quotes), contacts, groups and search.
-- **Call** — audio/video calls, call history and offline push customization.
+- **Live** — Live list, push and playback, audience co-guest, cross-room host connection, PK battles, barrage, likes, gifts and live statistics.
+- **Voice lounge** — Multi-user voice interaction, seat management, seat invitations and background music.
+- **Conference** — Creating, joining and scheduling conferences, participant management and member video layout.
+- **Call** — Audio / video calls, call history and offline push customization.
+- **Chat** — Conversation management, all message types (text, image, audio, video, file, quotes), contacts, groups and global search.
 
 ## Table of contents
 
@@ -92,11 +93,11 @@ dependencies:
 
 ### Global and session capabilities
 
-Some capabilities are app-wide and always the same object: signing in, devices, beauty, audio
-effects and the live list. Others belong to one live stream, voice room or conference, so they are
-created with that session's ID — barrage for one live stream, participants for one conference, and
-so on. Asking for the same ID twice gives you the same object, which keeps the state of each
-session separate.
+Some capabilities share a single instance across the entire app, such as sign-in, devices, beauty,
+audio effects and the live list. Others belong to a single live stream, voice room or conference and
+are obtained with that session's ID — for example, barrage for one live stream or participants for
+one conference. Requesting the same ID twice returns the same instance, and the state of each
+session remains independent.
 
 ```dart
 final devices = DeviceStore.shared;              // app-wide
@@ -104,14 +105,14 @@ final barrage = BarrageStore.create(liveID);     // belongs to this live stream
 final participants = RoomParticipantStore.create(conferenceID); // belongs to this conference
 ```
 
-Playback (`AtomicPlayer()`), `VoiceLounge()` and chat helpers create a new object each time;
-live and conference helpers are kept per ID until the session ends.
+`AtomicPlayer()`, `VoiceLounge()` and chat helpers create a new instance on each call; live and
+conference helpers are retained per ID until the session ends.
 
 ### Operation feedback
 
-Every operation that talks to the service returns a result. Check `isSuccess` first; on failure,
-`errorCode` and `errorMessage` tell you what went wrong. Some results also carry the data you
-asked for, such as `liveInfo` for live details or `data` and `cursor` for a paged list.
+Each API call returns an operation result. Use `isSuccess` to determine whether it succeeded, and
+use `errorCode` and `errorMessage` to diagnose failures. Some results also carry the requested
+data, such as `liveInfo` for live details or `data` and `cursor` for a paged list.
 
 ```dart
 final result = await LiveListStore.shared.fetchLiveList(cursor: '', count: 20);
@@ -120,8 +121,8 @@ if (!result.isSuccess) {
 }
 ```
 
-There is no `onError` callback parameter on these methods. See [Handling errors](#handling-errors)
-for the few calls that report errors through listeners instead.
+These methods do not provide an `onError` callback parameter. For the few calls that report
+errors through listeners, see [Handling errors](#handling-errors).
 
 ### State and events
 
@@ -145,9 +146,9 @@ Related APIs:
 | One-shot business events | `PlayerListener`, `PusherListener`, `LiveAudienceListener` … |
 | Event streams | `loginEventStream`, `groupEventStream`, `messageEventStream` |
 
-One-shot events use a listener object, registered with `addListener` / `removeListener` on
-`AtomicPlayer`, `AtomicPusher`, `VoiceLounge` and `CallStore`, or with an
-`addXxxListener` / `removeXxxListener` pair on the other stores.
+One-shot events are delivered through listener objects: `AtomicPlayer`, `AtomicPusher`,
+`VoiceLounge` and `CallStore` register them with `addListener` / `removeListener`, while the
+other stores use an `addXxxListener` / `removeXxxListener` pair.
 
 ## Examples
 
@@ -175,7 +176,7 @@ to create an application and get both values.
 | Debugging | Use the UserSig tool in the TRTC console, or generate it locally like `_generateTestUserSig` in the example code |
 | Production | Generate it on your server and deliver it to the client; keep the SecretKey on the server only |
 
-See [Secure authentication with userSig](https://trtc.io/document/35166) for the algorithm.
+For the algorithm, see [Secure authentication with userSig](https://trtc.io/document/35166).
 
 #### Log in and handle session events
 
@@ -205,8 +206,9 @@ await LoginStore.shared.login(
 
 #### Live push
 
-The host opens the microphone and camera, binds a preview view with `setView`, then calls
-`startPush`. Create the view after login so the preview is bound to the signed-in user.
+The host opens the microphone and camera, binds a preview view with `setView`, and then calls
+`startPush`. It is recommended to create the view after sign-in so that the preview is bound to the
+signed-in user.
 
 ```dart
 final view = AtomicLiveWidget(
@@ -234,16 +236,16 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `openLocalCamera` | Open the front camera; close with `closeLocalMicrophone` / `closeLocalCamera` |
-| `startPush` / `stopPush` | Start / end the live; summary in `PusherListener.liveEnded` |
-| `updateConfig` | Update name, notice, visibility, cover, background, category |
-| `setMetaData` / `deleteMetaData` | Write / delete live metadata |
-| `pusher.state` | `networkState`, `statistics`, `pusherInfo`, `totalViewerCount` |
-| `release()` | Free the pusher |
+| [`openLocalCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/openLocalCamera.html) / [`closeLocalCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/closeLocalCamera.html) | Open / close the front camera |
+| [`openLocalMicrophone`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/openLocalMicrophone.html) / [`closeLocalMicrophone`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/closeLocalMicrophone.html) | Open / close the microphone |
+| [`startPush`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/startPush.html) / [`stopPush`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/stopPush.html) | Start / end the live; the summary is delivered via `PusherListener.liveEnded` |
+| [`updateConfig`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/updateConfig.html) | Update name, notice, visibility, cover, background, category |
+| [`setMetaData`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/setMetaData.html) / [`deleteMetaData`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/deleteMetaData.html) | Write / delete live metadata |
+| [`release()`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_pusher/AtomicPusher/release.html) | Free the pusher |
 
 #### Live watching
 
-The audience watches the live stream with `AtomicPlayer`:
+The audience watches a live stream through `AtomicPlayer`:
 
 ```dart
 await LiveListStore.shared.fetchLiveList(cursor: '', count: 20);
@@ -268,23 +270,23 @@ Live preview (playing without `joinChannel`) requires the matching plan for `sdk
 
 | API | Description |
 | --- | --- |
-| `startPlay` | Play the stream; `joinChannel` is not required |
-| `joinChannel` / `leaveChannel` | Only for barrage, gifts, likes, audience list |
-| `switchStream` / `getStreamList()` | Change / list playback qualities |
-| `addListener` | Playback errors, live ended, kicked out |
-| `player.state` | `playbackStatus`, `statistics`, `totalViewerCount`, `metaData` |
+| [`startPlay`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/startPlay.html) | Play the stream; `joinChannel` is not required |
+| [`joinChannel`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/joinChannel.html) / [`leaveChannel`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/leaveChannel.html) | Only for barrage, gifts, likes, audience list |
+| [`switchStream`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/switchStream.html) / [`getStreamList()`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/getStreamList.html) | Change the quality / list available qualities |
+| [`addListener`](https://pub.dev/documentation/atomic_x_core/latest/api_live_atomic_player/AtomicPlayer/addListener.html) | Playback errors, live ended, kicked out |
 
 #### Switch the layout template
 
-Change the layout with `CoGuestStore.setLayoutTemplate` by passing one of the
-`CoGuestLayoutTemplate` constants. The new arrangement applies to every viewer.
+The layout is switched with `CoGuestStore.setLayoutTemplate` by passing a
+`CoGuestLayoutTemplate` constant. After the switch, all viewers in the live room see the same
+arrangement.
 
 ```dart
 final coGuest = CoGuestStore.create(liveID); // liveID: the live room ID
 await coGuest.setLayoutTemplate(template: CoGuestLayoutTemplate.dynamicLayout);
 ```
 
-The numbers in the diagrams are the seat indexes used by the SDK.
+The numbers in the diagrams denote the seat indexes used by the SDK.
 
 **`dynamicLayout` (600) — dynamic equal-sized grid, up to 9 seats.**
 All participants share equal-sized cells. The grid re-flows as the seat count changes (1–9),
@@ -367,8 +369,8 @@ single vertical column on the right, fixed and side-by-side.
 
 #### Send barrage, likes and gifts
 
-Both the host and the audience can use these features. The host enters the live room through
-`startPush`; the audience needs `joinChannel` first.
+Both the host and the audience can use these features. The host enters the live room on calling
+`startPush`, whereas the audience must call `joinChannel` first.
 
 ```dart
 // Audience only: the host is already in the room after startPush.
@@ -390,13 +392,11 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `sendTextMessage` / `sendCustomMessage` | Send text / custom barrage |
-| `sendLike` | Send likes |
-| `sendGift` | Send a gift; `receiver` targets the host or a user on a seat |
-| `refreshUsableGifts` | Refresh usable gifts |
-| `barrageState.messageList` | Barrage messages |
-| `giftState.usableGifts` | Usable gift categories and lists |
-| `onReceiveGiftWithReceiver` | Gift received, including the receiver |
+| [`sendTextMessage`](https://pub.dev/documentation/atomic_x_core/latest/api_barrage_barrage_store/BarrageStore/sendTextMessage.html) / [`sendCustomMessage`](https://pub.dev/documentation/atomic_x_core/latest/api_barrage_barrage_store/BarrageStore/sendCustomMessage.html) | Send text / custom barrage |
+| [`sendLike`](https://pub.dev/documentation/atomic_x_core/latest/api_live_like_store/LikeStore/sendLike.html) | Send likes |
+| [`sendGift`](https://pub.dev/documentation/atomic_x_core/latest/api_gift_gift_store/GiftStore/sendGift.html) | Send a gift; `receiver` targets the host or a user on a seat |
+| [`refreshUsableGifts`](https://pub.dev/documentation/atomic_x_core/latest/api_gift_gift_store/GiftStore/refreshUsableGifts.html) | Refresh usable gifts |
+| [`onReceiveGiftWithReceiver`](https://pub.dev/documentation/atomic_x_core/latest/api_gift_gift_store/GiftListener/onReceiveGiftWithReceiver.html) | Gift received, including the receiver |
 
 #### Manage audience and members
 
@@ -411,11 +411,10 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `fetchAudienceList` | Fetch the audience list |
-| `setAdministrator` / `revokeAdministrator` | Set / revoke administrators |
-| `kickUserOutOfRoom` / `disableSendMessage` | Kick / mute a user |
-| `liveAudienceState` | `audienceList`, `audienceCount`, `adminList`, `messageBannedUserList` |
-| `LiveAudienceListener` | Join and leave events |
+| [`fetchAudienceList`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceStore/fetchAudienceList.html) | Fetch the audience list |
+| [`setAdministrator`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceStore/setAdministrator.html) / [`revokeAdministrator`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceStore/revokeAdministrator.html) | Set / revoke administrators |
+| [`kickUserOutOfRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceStore/kickUserOutOfRoom.html) / [`disableSendMessage`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceStore/disableSendMessage.html) | Remove a member / mute a user |
+| [`LiveAudienceListener`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_audience_store/LiveAudienceListener-class.html) | Join and leave events |
 
 #### Co-guest, co-host and PK
 
@@ -443,16 +442,16 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `CoGuestStore` | `applyForSeat`, `cancelApplication`, `acceptApplication` / `rejectApplication`, `inviteToSeat`, `disconnect` |
-| `CoHostStore` | `requestHostConnection`, `cancelHostConnection`, `acceptHostConnection`, `rejectHostConnection`, `exitHostConnection` |
-| `BattleStore` | `requestBattle`, `cancelBattleRequest`, `acceptBattle`, `rejectBattle`, `exitBattle` |
+| [`CoGuestStore`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_guest_store/CoGuestStore-class.html) | `applyForSeat`, `cancelApplication`, `acceptApplication` / `rejectApplication`, `inviteToSeat`, `disconnect` |
+| [`CoHostStore`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_host_store/CoHostStore-class.html) | `requestHostConnection`, `cancelHostConnection`, `acceptHostConnection`, `rejectHostConnection`, `exitHostConnection` |
+| [`BattleStore`](https://pub.dev/documentation/atomic_x_core/latest/api_live_battle_store/BattleStore-class.html) | `requestBattle`, `cancelBattleRequest`, `acceptBattle`, `rejectBattle`, `exitBattle` |
 
 ### Voice lounge
 
 #### Create a voice lounge
 
-The owner creates a lounge and opens the microphone; members join with `join(liveID)` and leave
-with `leave()`, and the owner ends it with `end(liveID)`.
+The owner creates a lounge and opens the microphone; members join through `join(liveID)` and
+leave through `leave()`, and the owner ends the lounge with `end(liveID)`.
 
 ```dart
 final lounge = VoiceLounge();
@@ -471,18 +470,17 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `create` / `join` / `leave` / `end` | Create, join, leave, end a lounge |
-| `updateLoungeInfo` | Update lounge information |
-| `setMetaData` / `deleteMetaData` | Write / delete lounge metadata |
-| `lounge.state` | Lounge state |
-| `LoungeListener` | Error callbacks |
+| [`create`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/create.html) / [`join`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/join.html) / [`leave`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/leave.html) / [`end`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/end.html) | Create, join, leave, end a lounge |
+| [`updateLoungeInfo`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/updateLoungeInfo.html) | Update lounge information |
+| [`setMetaData`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/setMetaData.html) / [`deleteMetaData`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/VoiceLounge/deleteMetaData.html) | Write / delete lounge metadata |
+| [`LoungeListener`](https://pub.dev/documentation/atomic_x_core/latest/api_live_voice_lounge/LoungeListener-class.html) | Error callbacks |
 
 All `VoiceLounge` methods are synchronous `void` calls.
 
 #### Invite to a seat and manage seats
 
-Common voice-room interactions are invite to a seat, move a user between seats, and lock or
-mute a seat:
+Common voice-room interactions include inviting a listener to a seat, moving a user between
+seats, and locking or muting a seat:
 
 ```dart
 final coGuest = CoGuestStore.create(liveID);
@@ -500,14 +498,14 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `inviteToSeat` / `acceptInvitation` | Invite a listener up / accept an invitation |
-| `applyForSeat` / `acceptApplication` | Apply for a seat / approve an application |
-| `moveUserToSeat` | Move to another seat (with `MoveSeatPolicy`) |
-| `kickUserOutOfSeat` | Remove a user from a seat |
-| `lockSeat` / `unlockSeat` | Lock / unlock a seat |
-| `muteMicrophone` / `unmuteMicrophone` / `closeRemoteMicrophone` | Mute / unmute / mute a remote seat |
-| `setSeatMode` | Free or apply-for-seat mode |
-| `setFeaturedHost` | Set the featured (main) host |
+| [`inviteToSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_guest_store/CoGuestStore/inviteToSeat.html) / [`acceptInvitation`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_guest_store/CoGuestStore/acceptInvitation.html) | Invite a listener up / accept an invitation |
+| [`applyForSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_guest_store/CoGuestStore/applyForSeat.html) / [`acceptApplication`](https://pub.dev/documentation/atomic_x_core/latest/api_live_co_guest_store/CoGuestStore/acceptApplication.html) | Apply for a seat / approve an application |
+| [`moveUserToSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/moveUserToSeat.html) | Move to another seat (with `MoveSeatPolicy`) |
+| [`kickUserOutOfSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/kickUserOutOfSeat.html) | Remove a user from a seat |
+| [`lockSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/lockSeat.html) / [`unlockSeat`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/unlockSeat.html) | Lock / unlock a seat |
+| [`muteMicrophone`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/muteMicrophone.html) / [`unmuteMicrophone`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/unmuteMicrophone.html) / [`closeRemoteMicrophone`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/closeRemoteMicrophone.html) | Mute / unmute / mute a remote seat |
+| [`setSeatMode`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/setSeatMode.html) | Free or apply-for-seat mode |
+| [`setFeaturedHost`](https://pub.dev/documentation/atomic_x_core/latest/api_live_live_seat_store/LiveSeatStore/setFeaturedHost.html) | Set the featured (main) host |
 
 ### Chat
 
@@ -526,10 +524,9 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `sendMessage` | Send a message; payloads listed below |
-| `loadMessages` / `loadOlderMessages` | Load messages / older messages |
-| `state.hasOlderMessages` | Whether older messages exist |
-| `MessageActionStore.create(message)` | Actions on an existing message |
+| [`sendMessage`](https://pub.dev/documentation/atomic_x_core/latest/api_message_message_input_store/MessageInputStore/sendMessage.html) | Send a message; payloads are listed below |
+| [`loadMessages`](https://pub.dev/documentation/atomic_x_core/latest/api_message_message_list_store/MessageListStore/loadMessages.html) / [`loadOlderMessages`](https://pub.dev/documentation/atomic_x_core/latest/api_message_message_list_store/MessageListStore/loadOlderMessages.html) | Load messages / older messages |
+| [`MessageActionStore.create(message)`](https://pub.dev/documentation/atomic_x_core/latest/api_message_message_action_store/MessageActionStore/create.html) | Actions on an existing message |
 
 Other payloads: `ImageSendMessagePayload`, `AudioSendMessagePayload`, `VideoSendMessagePayload`,
 `FileSendMessagePayload`, `CustomSendMessagePayload` and `FaceSendMessagePayload`.
@@ -548,12 +545,10 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `loadConversations` / `loadMoreConversations` | Load / load more conversations |
-| `state.hasMoreConversations` | Whether more conversations exist |
-| `state.totalUnreadCount` | Total unread count |
-| `markConversation` / `deleteConversation` | Mark as read / delete |
-| `pinConversation` / `setConversationDraft` | Pin / set a draft |
-| `clearConversationUnreadCount` | Clear the unread count |
+| [`loadConversations`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/loadConversations.html) / [`loadMoreConversations`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/loadMoreConversations.html) | Load conversations / load the next page |
+| [`markConversation`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/markConversation.html) / [`deleteConversation`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/deleteConversation.html) | Mark a conversation as read / delete a conversation |
+| [`pinConversation`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/pinConversation.html) / [`setConversationDraft`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/setConversationDraft.html) | Pin / set a draft |
+| [`clearConversationUnreadCount`](https://pub.dev/documentation/atomic_x_core/latest/api_conversation_conversation_list_store/ConversationListStore/clearConversationUnreadCount.html) | Clear the unread count |
 
 #### Manage contacts and groups
 
@@ -574,10 +569,6 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `ContactStore.shared.state` | `friendList`, `friendApplicationList`, `blackList` |
-| `GroupStore.shared.state` | `joinedGroupList`, `applicationList` |
-| `GroupMemberStore.state.memberList` | Group members |
-| `GroupStore.shared.groupEventStream` | Group events |
 
 #### Search users, groups and messages
 
@@ -591,8 +582,7 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `SearchStore.state` | `userList`, `friendList`, `groupList`, `groupMemberList`, `messageResults` |
-| `searchMore` | Load the next page |
+| [`searchMore`](https://pub.dev/documentation/atomic_x_core/latest/api_search_search_store/SearchStore/searchMore.html) | Load the next page |
 
 ### Conference
 
@@ -617,14 +607,13 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `createAndJoinRoom` / `joinRoom` | Create and join / join a conference |
-| `leaveRoom` / `endRoom` | Leave / end the conference |
-| `RoomParticipantStore.create(roomID)` | Create the participant store |
-| `participants.state` | `participantList`, `audienceList`, `localParticipant` |
-| `RoomListener` / `RoomParticipantListener` | Conference and participant events |
+| [`createAndJoinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/createAndJoinRoom.html) / [`joinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/joinRoom.html) | Create and join / join a conference |
+| [`leaveRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/leaveRoom.html) / [`endRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/endRoom.html) | Leave / end the conference |
+| [`RoomParticipantStore.create(roomID)`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantStore/create.html) | Create a participant store instance |
+| [`RoomListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomListener-class.html) / [`RoomParticipantListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantListener-class.html) | Conference and participant events |
 
-Participant methods: `getParticipantList`, `promoteAudienceToParticipant`, `setAdmin`, `kickUser`,
-`disableAllMessages`.
+Typical participant-management methods include `getParticipantList`,
+`promoteAudienceToParticipant`, `setAdmin`, `kickUser` and `disableAllMessages`.
 
 #### Render a participant
 
@@ -643,9 +632,9 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `RoomParticipantWidget(controller: ...)` | Put it in the widget tree to render the member |
-| `updateStreamType` | Switch camera / screen sharing |
-| `updateParticipant` | Switch members |
+| [`RoomParticipantWidget(controller: ...)`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantWidget-class.html) | Add the widget to the widget tree to render the member |
+| [`updateStreamType`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateStreamType.html) | Switch camera / screen sharing |
+| [`updateParticipant`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateParticipant.html) | Switch members |
 
 #### Schedule a conference
 
@@ -665,10 +654,9 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `state.scheduledRoomList` | Scheduled conferences |
-| `getScheduledRoomList` | Fetch scheduled conferences |
-| `updateScheduledRoom` / `cancelScheduledRoom` | Update / cancel a schedule |
-| `addScheduledAttendees` / `removeScheduledAttendees` | Add / remove attendees |
+| [`getScheduledRoomList`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/getScheduledRoomList.html) | Fetch scheduled conferences |
+| [`updateScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/updateScheduledRoom.html) / [`cancelScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/cancelScheduledRoom.html) | Update / cancel a schedule |
+| [`addScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/addScheduledAttendees.html) / [`removeScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/removeScheduledAttendees.html) | Add / remove attendees |
 
 ### Common capabilities
 
@@ -685,9 +673,8 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `setSmoothLevel` / `setWhitenessLevel` / `setRuddyLevel` | Smooth / whiten / ruddy levels |
-| `baseBeautyState` | Current levels |
-| `reset()` | Restore defaults |
+| [`setSmoothLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setSmoothLevel.html) / [`setWhitenessLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setWhitenessLevel.html) / [`setRuddyLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setRuddyLevel.html) | Smooth, whiten and ruddy levels |
+| [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/reset.html) | Restore defaults |
 
 #### Set audio effects
 
@@ -703,10 +690,9 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `setAudioChangerType` / `setAudioReverbType` | Voice changer / reverb |
-| `setVoiceEarMonitorEnable` / `setVoiceEarMonitorVolume` | Ear monitor on/off and volume |
-| `audioEffectState` | Current settings |
-| `reset()` | Restore defaults |
+| [`setAudioChangerType`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setAudioChangerType.html) / [`setAudioReverbType`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setAudioReverbType.html) | Voice changer and reverb |
+| [`setVoiceEarMonitorEnable`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorEnable.html) / [`setVoiceEarMonitorVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorVolume.html) | Ear monitor on/off and volume |
+| [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/reset.html) | Restore defaults |
 
 #### Screen sharing
 
@@ -720,10 +706,9 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `startScreenShare` | Start sharing; pass `iOSAppGroup` on iOS, `sourceId` on desktop |
-| `getShareSources()` | Desktop: enumerate screens / windows |
-| `stopScreenShare` | Stop sharing |
-| `state.screenStatus` | Sharing status |
+| [`startScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/startScreenShare.html) | Start sharing; pass `iOSAppGroup` on iOS, `sourceId` on desktop |
+| [`getShareSources()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/getShareSources.html) | Desktop: enumerate screens / windows |
+| [`stopScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/stopScreenShare.html) | Stop sharing |
 
 #### Play background music
 
@@ -740,12 +725,11 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `startPlay` / `stopPlay` | Start / stop playback |
-| `pausePlay` / `resumePlay` | Pause / resume playback |
-| `setMusicVolume` | Set the volume |
-| `seek` / `setPitch` | Jump to a position / change pitch |
-| `musicState` | `playStatus`, `playProgress`, `totalDuration`, `musicVolume` |
-| `MusicListener` | Completion and errors |
+| [`startPlay`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/startPlay.html) / [`stopPlay`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/stopPlay.html) | Start / stop playback |
+| [`pausePlay`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/pausePlay.html) / [`resumePlay`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/resumePlay.html) | Pause / resume playback |
+| [`setMusicVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/setMusicVolume.html) | Set the volume |
+| [`seek`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/seek.html) / [`setPitch`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/setPitch.html) | Jump to a position / change pitch |
+| [`MusicListener`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicListener-class.html) | Completion and errors |
 
 #### Adjust volume and switch devices
 
@@ -761,17 +745,14 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| `setMicrophoneVolume` / `setSpeakerVolume` | Microphone / speaker volume |
-| `setCurrentSpeaker` / `setCurrentCamera` | Switch speaker / camera |
-| `switchCamera` | Toggle front / back camera |
-| `updateVideoQuality` | Adjust video quality |
-| `state.microphoneVolume` / `state.speakerVolume` | Current volumes |
-| `state.currentMicrophone` / `state.currentSpeaker` / `state.currentCamera` | Current devices |
-| `state.microphoneList` / `state.speakerList` / `state.cameraList` | Device lists (microphone list is desktop-only) |
+| [`setMicrophoneVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setMicrophoneVolume.html) / [`setSpeakerVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setSpeakerVolume.html) | Microphone / speaker volume |
+| [`setCurrentSpeaker`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentSpeaker.html) / [`setCurrentCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentCamera.html) | Switch speaker / camera |
+| [`switchCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/switchCamera.html) | Switch between the front and back cameras |
+| [`updateVideoQuality`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/updateVideoQuality.html) | Adjust video quality |
 
 ## Handling errors
 
-Most APIs report failure through the returned result:
+Most APIs report failures through the operation result:
 
 ```dart
 final result = await AtomicPlayer().joinChannel(liveID); // liveID: the live room ID
@@ -809,8 +790,8 @@ Apache License 2.0. See [LICENSE](LICENSE).
 
 ## Recommended resources
 
-For a complete, ready-to-use UI instead of building the interface yourself, use the matching
-UIKit components:
+To use a complete, ready-to-use UI instead of building the interface yourself, use the
+matching UIKit components:
 
 - Live streaming: [`tencent_live_uikit`](https://pub.dev/packages/tencent_live_uikit)
 - Conference: [`tencent_conference_uikit`](https://pub.dev/packages/tencent_conference_uikit)
