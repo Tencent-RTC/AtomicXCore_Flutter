@@ -43,17 +43,14 @@
     - [管理联系人与群组](#管理联系人与群组)
     - [搜索用户、群组与消息](#搜索用户群组与消息)
   - [会议](#会议)
-    - [创建并加入会议](#创建并加入会议)
-    - [渲染参会成员画面](#渲染参会成员画面)
+    - [主持会议](#主持会议)
+    - [加入会议](#加入会议)
     - [预定会议](#预定会议)
-  - [通用能力](#通用能力)
-    - [开启美颜](#开启美颜)
-    - [设置音效](#设置音效)
-    - [屏幕共享](#屏幕共享)
-    - [播放背景音乐](#播放背景音乐)
-    - [调节音量与切换设备](#调节音量与切换设备)
+  - [视频特效](#视频特效)
+  - [音频特效](#音频特效)
+  - [屏幕共享](#屏幕共享)
+  - [音乐](#音乐)
 - [错误处理](#错误处理)
-- [桌面端媒体混流](#桌面端媒体混流)
 - [相关资源](#相关资源)
 - [许可证](#许可证)
 - [推荐资源](#推荐资源)
@@ -570,7 +567,7 @@ final users = search.state.userList.value;
 
 ### 会议
 
-#### 创建并加入会议
+#### 主持会议
 
 ```dart
 await DeviceStore.shared.openLocalMicrophone();
@@ -591,17 +588,21 @@ await participants.setAdmin(userID); // userID：目标用户 ID
 
 | API | 说明 |
 | --- | --- |
-| [`createAndJoinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/createAndJoinRoom.html) / [`joinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/joinRoom.html) | 创建并加入 / 加入会议 |
-| [`leaveRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/leaveRoom.html) / [`endRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/endRoom.html) | 离开 / 结束会议 |
+| [`createAndJoinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/createAndJoinRoom.html) | 主持创建并加入会议 |
+| [`endRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/endRoom.html) | 结束会议 |
 | [`RoomParticipantStore.create(roomID)`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantStore/create.html) | 创建参会成员管理实例 |
 | [`RoomListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomListener-class.html) / [`RoomParticipantListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantListener-class.html) | 会议与成员事件 |
 
 参会成员管理的常用方法包括 `getParticipantList`、`promoteAudienceToParticipant`、`setAdmin`、
 `kickUser` 与 `disableAllMessages`。
 
-#### 渲染参会成员画面
+#### 加入会议
 
 ```dart
+await RoomStore.shared.joinRoom(
+  roomID: 'room_1', // roomID：会议 ID
+);
+
 final participants = RoomParticipantStore.create('room_1');
 await participants.getParticipantList(null);
 final participant = participants.state.participantList.value.first;
@@ -616,6 +617,7 @@ final controller = RoomParticipantController.create(
 
 | API | 说明 |
 | --- | --- |
+| [`joinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/joinRoom.html) / [`leaveRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/leaveRoom.html) | 加入 / 离开会议 |
 | [`RoomParticipantWidget(controller: ...)`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantWidget-class.html) | 将 Widget 加入 widget 树以渲染成员画面 |
 | [`updateStreamType`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateStreamType.html) | 切换摄像头 / 屏幕共享 |
 | [`updateParticipant`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateParticipant.html) | 切换显示的成员 |
@@ -642,9 +644,7 @@ await RoomStore.shared.scheduleRoom(
 | [`updateScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/updateScheduledRoom.html) / [`cancelScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/cancelScheduledRoom.html) | 修改 / 取消预定 |
 | [`addScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/addScheduledAttendees.html) / [`removeScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/removeScheduledAttendees.html) | 添加 / 移除参会人 |
 
-### 通用能力
-
-#### 开启美颜
+### 视频特效
 
 ```dart
 final beauty = BaseBeautyStore.shared;
@@ -660,7 +660,7 @@ beauty.setRuddyLevel(0.3);
 | [`setSmoothLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setSmoothLevel.html) / [`setWhitenessLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setWhitenessLevel.html) / [`setRuddyLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setRuddyLevel.html) | 设置磨皮、美白与红润等级 |
 | [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/reset.html) | 恢复默认 |
 
-#### 设置音效
+### 音频特效
 
 ```dart
 final effect = AudioEffectStore.shared;
@@ -678,23 +678,30 @@ effect.setVoiceEarMonitorVolume(60);
 | [`setVoiceEarMonitorEnable`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorEnable.html) / [`setVoiceEarMonitorVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorVolume.html) | 耳返开关 / 音量 |
 | [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/reset.html) | 恢复默认 |
 
-#### 屏幕共享
+### 屏幕共享
 
 ```dart
-final screen = ScreenShareStore.shared;
-screen.startScreenShare();
-screen.stopScreenShare();
+final devices = DeviceStore.shared;
+devices.startScreenShare(
+  options: ScreenShareOptions(
+    iOSAppGroup: 'group.com.example.app', // iOS：与 Broadcast Upload Extension 共用的 App Group
+    maxVideoQuality: VideoQuality.quality720P,
+    maxVideoFPS: 15,
+  ),
+);
+devices.stopScreenShare();
 ```
 
 相关 API：
 
 | API | 说明 |
 | --- | --- |
-| [`startScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/startScreenShare.html) | 开始共享；iOS 传 `iOSAppGroup`，桌面端传 `sourceId` |
-| [`getShareSources()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/getShareSources.html) | 桌面端枚举可共享的屏幕 / 窗口 |
-| [`stopScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/stopScreenShare.html) | 停止共享 |
+| [`startScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/startScreenShare.html) | 传入 `ScreenShareOptions` 开始屏幕共享 |
+| [`stopScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/stopScreenShare.html) | 停止屏幕共享 |
+| [`ScreenShareOptions`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/ScreenShareOptions-class.html) | 屏幕共享配置：`iOSAppGroup`、`maxVideoQuality`、`maxVideoFPS` |
+| [`screenStatus`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceState/screenStatus.html) | `DeviceState` 中的屏幕共享状态 |
 
-#### 播放背景音乐
+### 音乐
 
 ```dart
 final music = MusicStore.create(liveID: liveID); // liveID：直播间 ID
@@ -715,25 +722,6 @@ music.stopPlay();
 | [`seek`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/seek.html) / [`setPitch`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/setPitch.html) | 跳转进度 / 调整音调 |
 | [`MusicListener`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicListener-class.html) | 播放完成与错误 |
 
-#### 调节音量与切换设备
-
-```dart
-final devices = DeviceStore.shared;
-devices.setMicrophoneVolume(80);
-devices.setSpeakerVolume(60);
-devices.setCurrentSpeaker(devices.state.speakerList.value.first);
-devices.setCurrentCamera(devices.state.cameraList.value.first);
-```
-
-相关 API：
-
-| API | 说明 |
-| --- | --- |
-| [`setMicrophoneVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setMicrophoneVolume.html) / [`setSpeakerVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setSpeakerVolume.html) | 设置麦克风 / 扬声器音量 |
-| [`setCurrentSpeaker`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentSpeaker.html) / [`setCurrentCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentCamera.html) | 切换扬声器 / 摄像头 |
-| [`switchCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/switchCamera.html) | 切换前后摄像头 |
-| [`updateVideoQuality`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/updateVideoQuality.html) | 调整画质 |
-
 ## 错误处理
 
 多数接口通过操作结果报告失败：
@@ -752,12 +740,6 @@ if (!result.isSuccess) {
 | 返回 `void` 的接口（`startPlay`、`startPush`、`VoiceLounge`） | `PlayerListener`、`PusherListener`、`LoungeListener` |
 | 设备错误 | `DeviceState.microphoneLastError` / `cameraLastError` |
 | 实验接口 | `callExperimentalAPI`、`subscribeExperimentalEvent` / `unsubscribeExperimentalEvent` |
-
-## 桌面端媒体混流
-
-桌面端专属的媒体混流能力（本地转码、多源布局编辑、预览画布与场景管理）位于独立的
-[`atomic_x_core_media_mixing`](https://pub.dev/packages/atomic_x_core_media_mixing) 插件，
-支持 macOS 与 Windows。它是可选插件，依赖 `atomic_x_core`；本包并不依赖它。
 
 ## 相关资源
 

@@ -45,17 +45,14 @@ ready to use out of the box.
     - [Manage contacts and groups](#manage-contacts-and-groups)
     - [Search users, groups and messages](#search-users-groups-and-messages)
   - [Conference](#conference)
-    - [Create and join a conference](#create-and-join-a-conference)
-    - [Render a participant](#render-a-participant)
-    - [Schedule a conference](#schedule-a-conference)
-  - [Common capabilities](#common-capabilities)
-    - [Apply beauty effects](#apply-beauty-effects)
-    - [Set audio effects](#set-audio-effects)
-    - [Screen sharing](#screen-sharing)
-    - [Play background music](#play-background-music)
-    - [Adjust volume and switch devices](#adjust-volume-and-switch-devices)
+    - [Host a meeting](#host-a-meeting)
+    - [Join a meeting](#join-a-meeting)
+    - [Schedule a meeting](#schedule-a-meeting)
+  - [Video Effect](#video-effect)
+  - [Audio Effect](#audio-effect)
+  - [Screen Sharing](#screen-sharing)
+  - [Music](#music)
 - [Handling errors](#handling-errors)
-- [Desktop media mixing](#desktop-media-mixing)
 - [Resources](#resources)
 - [License](#license)
 - [Recommended resources](#recommended-resources)
@@ -586,7 +583,7 @@ Related APIs:
 
 ### Conference
 
-#### Create and join a conference
+#### Host a meeting
 
 ```dart
 await DeviceStore.shared.openLocalMicrophone();
@@ -607,17 +604,21 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
-| [`createAndJoinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/createAndJoinRoom.html) / [`joinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/joinRoom.html) | Create and join / join a conference |
-| [`leaveRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/leaveRoom.html) / [`endRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/endRoom.html) | Leave / end the conference |
+| [`createAndJoinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/createAndJoinRoom.html) | Create and join a conference as the host |
+| [`endRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/endRoom.html) | End the conference |
 | [`RoomParticipantStore.create(roomID)`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantStore/create.html) | Create a participant store instance |
 | [`RoomListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomListener-class.html) / [`RoomParticipantListener`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_participant_store/RoomParticipantListener-class.html) | Conference and participant events |
 
 Typical participant-management methods include `getParticipantList`,
 `promoteAudienceToParticipant`, `setAdmin`, `kickUser` and `disableAllMessages`.
 
-#### Render a participant
+#### Join a meeting
 
 ```dart
+await RoomStore.shared.joinRoom(
+  roomID: 'room_1', // roomID: the conference ID
+);
+
 final participants = RoomParticipantStore.create('room_1');
 await participants.getParticipantList(null);
 final participant = participants.state.participantList.value.first;
@@ -632,11 +633,12 @@ Related APIs:
 
 | API | Description |
 | --- | --- |
+| [`joinRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/joinRoom.html) / [`leaveRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/leaveRoom.html) | Join / leave a conference |
 | [`RoomParticipantWidget(controller: ...)`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantWidget-class.html) | Add the widget to the widget tree to render the member |
 | [`updateStreamType`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateStreamType.html) | Switch camera / screen sharing |
 | [`updateParticipant`](https://pub.dev/documentation/atomic_x_core/latest/api_view_room_room_participant_widget/RoomParticipantController/updateParticipant.html) | Switch members |
 
-#### Schedule a conference
+#### Schedule a meeting
 
 ```dart
 await RoomStore.shared.scheduleRoom(
@@ -658,9 +660,7 @@ Related APIs:
 | [`updateScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/updateScheduledRoom.html) / [`cancelScheduledRoom`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/cancelScheduledRoom.html) | Update / cancel a schedule |
 | [`addScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/addScheduledAttendees.html) / [`removeScheduledAttendees`](https://pub.dev/documentation/atomic_x_core/latest/api_room_room_store/RoomStore/removeScheduledAttendees.html) | Add / remove attendees |
 
-### Common capabilities
-
-#### Apply beauty effects
+### Video Effect
 
 ```dart
 final beauty = BaseBeautyStore.shared;
@@ -676,7 +676,7 @@ Related APIs:
 | [`setSmoothLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setSmoothLevel.html) / [`setWhitenessLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setWhitenessLevel.html) / [`setRuddyLevel`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/setRuddyLevel.html) | Smooth, whiten and ruddy levels |
 | [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_base_beauty_store/BaseBeautyStore/reset.html) | Restore defaults |
 
-#### Set audio effects
+### Audio Effect
 
 ```dart
 final effect = AudioEffectStore.shared;
@@ -694,23 +694,30 @@ Related APIs:
 | [`setVoiceEarMonitorEnable`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorEnable.html) / [`setVoiceEarMonitorVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/setVoiceEarMonitorVolume.html) | Ear monitor on/off and volume |
 | [`reset()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_audio_effect_store/AudioEffectStore/reset.html) | Restore defaults |
 
-#### Screen sharing
+### Screen Sharing
 
 ```dart
-final screen = ScreenShareStore.shared;
-screen.startScreenShare();
-screen.stopScreenShare();
+final devices = DeviceStore.shared;
+devices.startScreenShare(
+  options: ScreenShareOptions(
+    iOSAppGroup: 'group.com.example.app', // iOS: App Group shared with the Broadcast Upload Extension
+    maxVideoQuality: VideoQuality.quality720P,
+    maxVideoFPS: 15,
+  ),
+);
+devices.stopScreenShare();
 ```
 
 Related APIs:
 
 | API | Description |
 | --- | --- |
-| [`startScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/startScreenShare.html) | Start sharing; pass `iOSAppGroup` on iOS, `sourceId` on desktop |
-| [`getShareSources()`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/getShareSources.html) | Desktop: enumerate screens / windows |
-| [`stopScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_screen_share_store/ScreenShareStore/stopScreenShare.html) | Stop sharing |
+| [`startScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/startScreenShare.html) | Start screen sharing with `ScreenShareOptions` |
+| [`stopScreenShare`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/stopScreenShare.html) | Stop screen sharing |
+| [`ScreenShareOptions`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/ScreenShareOptions-class.html) | `iOSAppGroup` (iOS), `maxVideoQuality` and `maxVideoFPS` |
+| [`screenStatus`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceState/screenStatus.html) | Screen sharing status on `DeviceState` |
 
-#### Play background music
+### Music
 
 ```dart
 final music = MusicStore.create(liveID: liveID); // liveID: the live room ID
@@ -731,25 +738,6 @@ Related APIs:
 | [`seek`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/seek.html) / [`setPitch`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicStore/setPitch.html) | Jump to a position / change pitch |
 | [`MusicListener`](https://pub.dev/documentation/atomic_x_core/latest/api_device_music_store/MusicListener-class.html) | Completion and errors |
 
-#### Adjust volume and switch devices
-
-```dart
-final devices = DeviceStore.shared;
-devices.setMicrophoneVolume(80);
-devices.setSpeakerVolume(60);
-devices.setCurrentSpeaker(devices.state.speakerList.value.first);
-devices.setCurrentCamera(devices.state.cameraList.value.first);
-```
-
-Related APIs:
-
-| API | Description |
-| --- | --- |
-| [`setMicrophoneVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setMicrophoneVolume.html) / [`setSpeakerVolume`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setSpeakerVolume.html) | Microphone / speaker volume |
-| [`setCurrentSpeaker`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentSpeaker.html) / [`setCurrentCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/setCurrentCamera.html) | Switch speaker / camera |
-| [`switchCamera`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/switchCamera.html) | Switch between the front and back cameras |
-| [`updateVideoQuality`](https://pub.dev/documentation/atomic_x_core/latest/api_device_device_store/DeviceStore/updateVideoQuality.html) | Adjust video quality |
-
 ## Handling errors
 
 Most APIs report failures through the operation result:
@@ -768,14 +756,6 @@ Error handling:
 | `void` APIs (`startPlay`, `startPush`, `VoiceLounge`) | `PlayerListener`, `PusherListener`, `LoungeListener` |
 | Device errors | `DeviceState.microphoneLastError` / `cameraLastError` |
 | Experimental APIs | `callExperimentalAPI`, `subscribeExperimentalEvent` / `unsubscribeExperimentalEvent` |
-
-## Desktop media mixing
-
-Desktop-only media mixing (local transcoding, multi-source layout editing, preview
-canvas and scene management) lives in the separate
-[`atomic_x_core_media_mixing`](https://pub.dev/packages/atomic_x_core_media_mixing) plugin for
-macOS and Windows. It is optional and depends on `atomic_x_core`; this package does
-not depend on it.
 
 ## Resources
 
