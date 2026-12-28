@@ -1,0 +1,5 @@
+/* Live API Example — en */
+
+"CFBundleDisplayName" = "Live API Example";
+"NSCameraUsageDescription" = "Used to preview your camera, go live, and join a live stream on camera.";
+"NSMicrophoneUsageDescription" = "Used for live streaming, joining a live stream as a guest, and audio features.";

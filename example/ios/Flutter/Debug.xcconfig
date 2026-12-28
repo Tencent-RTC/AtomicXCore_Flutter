@@ -1,0 +1,4 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
+#include "Generated.xcconfig"
+// Flutter's multi-architecture lipo check fails with Xcode 27. Use the native Apple Silicon slice.
+ARCHS[sdk=iphonesimulator27.*] = arm64

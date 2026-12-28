@@ -1,0 +1,5 @@
+/* Live API Example — zh-Hans */
+
+"CFBundleDisplayName" = "Live API Example";
+"NSCameraUsageDescription" = "用于主播预览、开播和视频连麦。";
+"NSMicrophoneUsageDescription" = "用于直播、连麦和音频功能。";

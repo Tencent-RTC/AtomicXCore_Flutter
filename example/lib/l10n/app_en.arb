@@ -1,0 +1,644 @@
+{
+  "@@locale": "en",
+  "coGuestAccepted": "The host accepted. Connecting…",
+  "coGuestAlreadySeated": "This request could not be completed because the user is already on a seat.",
+  "coGuestApply": "Request to Join",
+  "coGuestApplyFailed": "Request failed ({code}): {message}",
+  "@coGuestApplyFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "coGuestCancel": "Cancel Request",
+  "coGuestCancelFailed": "Unable to cancel ({code}): {message}",
+  "@coGuestCancelFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "coGuestCancelling": "Cancelling your request…",
+  "coGuestDisconnect": "Leave Seat",
+  "coGuestDisconnectFailed": "Unable to leave the seat ({code}): {message}",
+  "@coGuestDisconnectFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "coGuestDisconnectTimedOut": "Leaving the seat timed out. Please rejoin the room.",
+  "coGuestDisconnecting": "Leaving the seat…",
+  "coGuestEntering": "Joining the live room…",
+  "coGuestRejected": "The host declined your request.",
+  "coGuestRemovedByHost": "Your guest connection ended. You can request to join again.",
+  "coGuestSeatTimedOut": "The connection could not be confirmed. Please rejoin the room.",
+  "coGuestTimedOut": "The request timed out. Please try again.",
+  "coGuestWaiting": "Waiting for the host's reply…",
+  "coGuestHostAccept": "Accept",
+  "coGuestHostDecline": "Decline",
+  "coGuestHostRequestCount": "Requests ({count})",
+  "@coGuestHostRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coGuestHostFull": "All guest seats are occupied.",
+  "coGuestHostLayoutCapacity": "This layout supports up to {count} guests.",
+  "@coGuestHostLayoutCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coGuestHostRetryConfiguration": "Retry setup",
+  "commonBack": "Back",
+  "commonCamera": "Camera",
+  "commonCancel": "Cancel",
+  "commonEnterLiveID": "Enter a room ID",
+  "commonInvalidLiveID": "Enter a room ID of up to 48 UTF-8 bytes.",
+  "commonInvalidLiveIDQuestionMark": "The room ID cannot contain a question mark.",
+  "commonLiveID": "Room ID",
+  "commonMicrophone": "Microphone",
+  "commonRefresh": "Refresh",
+  "commonRetry": "Retry",
+  "homeAdvanced": "Advanced Features",
+  "homeAudienceManagementDescription": "Go live automatically to view, mute, or remove viewers",
+  "homeAudienceManagementTitle": "Audience Management",
+  "homeAudioEffectDescription": "Go live automatically with voice effects, reverb, and in-ear monitoring",
+  "homeAudioEffectTitle": "Audio Effects & Monitoring",
+  "homeBackgroundMusicDescription": "Go live automatically and control background music",
+  "homeBackgroundMusicTitle": "Background Music",
+  "homeBarrageDescription": "Send and receive live room comments",
+  "homeBarrageTitle": "Live Comments",
+  "homeBasic": "Basic Features",
+  "homeBasicBeautyDescription": "Preview skin smoothing, whitening, and rosiness locally",
+  "homeBasicBeautyTitle": "Basic Beauty Effects",
+  "homeAudienceCoGuestDescription": "Request to join with your camera and microphone",
+  "homeAudienceCoGuestTitle": "Audience Co-Guest",
+  "homeHostCoGuestManagementDescription": "Go live automatically to manage guests and layouts",
+  "homeHostCoGuestManagementTitle": "Host Co-Guest Management",
+  "homeCoHostTitle": "Host Connection",
+  "homeCoHostDescription": "Connect with a host in another live room",
+  "homeBattleTitle": "Host PK",
+  "homeBattleDescription": "Connect with another host for a timed PK battle",
+  "coHostTarget": "Other host’s live ID",
+  "coHostSelf": "Enter a different host’s live ID.",
+  "coHostInvited": "The host of {room} wants to connect.",
+  "@coHostInvited": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "coHostConnected": "Connected to {room}",
+  "@coHostConnected": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "coHostInvite": "Invite host",
+  "coHostCancel": "Cancel invitation",
+  "coHostDisconnect": "Disconnect",
+  "coHostAccept": "Accept",
+  "coHostReject": "Decline",
+  "hostDeclined": "The host declined your invitation.",
+  "hostTimeout": "The invitation timed out.",
+  "hostCancelled": "The host cancelled the invitation.",
+  "hostWaiting": "Waiting for the host of {room} to respond",
+  "@hostWaiting": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "battleStart": "Invite to PK",
+  "battleEnd": "End PK",
+  "battleCancel": "Cancel PK invitation",
+  "battleInvited": "The host of {room} invited you to a PK battle.",
+  "@battleInvited": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "battleAccept": "Accept PK",
+  "battleCountdown": "PK time left: {time}",
+  "@battleCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "battleFailed": "PK invitation failed ({code}).",
+  "@battleFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "battleNoResult": "No PK invitation result was returned.",
+  "homeConnecting": "Connecting…",
+  "homeCurrentAccount": "Current user: {user}",
+  "@homeCurrentAccount": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDeviceControlDescription": "Start the camera and microphone locally, then adjust mirroring and volume",
+  "homeDeviceControlTitle": "Audio & Video Devices",
+  "homeGiftDescription": "Receive gifts as a host or send a gift to the host",
+  "homeGiftTitle": "Live Gifts",
+  "homeLikeDescription": "Send likes in batches and see the total",
+  "homeLikeTitle": "Likes",
+  "homeLiveListDescription": "Fetch live streams with refresh and pagination",
+  "homeLiveListTitle": "Live Stream List",
+  "homeLiveStatisticsDescription": "Go live automatically to check stream quality, viewer counts, and engagement",
+  "homeLiveStatisticsTitle": "Live Status & Statistics",
+  "homeStartLiveDescription": "Preview your camera, start a stream, and end it",
+  "homeStartLiveTitle": "Go Live",
+  "homeTitle": "Live API Example",
+  "homeWatchLiveDescription": "Enter a room ID to start and stop playback",
+  "homeWatchLiveTitle": "Watch Live",
+  "liveListCursorNotAdvanced": "Unable to load the next page. Refresh to try again.",
+  "liveListEmpty": "No live streams",
+  "liveListEndOfList": "End of list",
+  "liveListFetchFailed": "Unable to load live list ({code}): {message}",
+  "@liveListFetchFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "liveListLoading": "Loading live list…",
+  "liveListOwnerAndID": "{owner} · {liveId}",
+  "@liveListOwnerAndID": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "liveId": {
+        "type": "String"
+      }
+    }
+  },
+  "loginExpired": "Your session has expired. Please retry.",
+  "loginFailed": "Login failed ({code}): {message}",
+  "@loginFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "loginKickedOffline": "This account signed in on another device. Please retry.",
+  "loginStateChanged": "Your sign-in status has changed. Please retry.",
+  "startLiveCameraOff": "Camera is off",
+  "startLiveCancelStart": "Cancel start",
+  "startLiveCancelStartMessage": "Cancel this connection and return to the home screen.",
+  "startLiveCancelStartTitle": "Cancel going live?",
+  "startLiveCaptureStartFailed": "Unable to turn on {device} ({code}): {message}",
+  "@startLiveCaptureStartFailed": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "startLiveConnectionEnded": "The live connection has ended.",
+  "startLiveConnectionFailed": "The live stream could not be started. Try again.",
+  "startLiveDefaultTitle": "My live stream",
+  "startLiveEnd": "End live stream",
+  "startLiveEndMessage": "This will stop the stream and return to the examples.",
+  "startLiveEndTitle": "End the live stream?",
+  "startLiveLocalMirror": "Local mirror",
+  "startLiveOpenSettings": "Open Settings",
+  "startLiveOpeningCamera": "Turning on camera…",
+  "startLivePermissionMessage": "{device} access is off. Allow it in Settings.",
+  "@startLivePermissionMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "startLiveReconnecting": "Reconnecting…",
+  "startLiveStart": "Go live",
+  "startLiveStartFailed": "Unable to start the live stream ({code}): {message}",
+  "@startLiveStartFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "startLiveStartTimedOut": "Starting the live stream timed out. Check your connection and try again.",
+  "summaryGiftsReceived": "Gifts received",
+  "summaryLikesReceived": "Likes received",
+  "summaryMessageCount": "Comments",
+  "summaryTotalViewers": "Total viewers",
+  "watchLiveConnecting": "Connecting to live stream…",
+  "watchLiveEndedByHost": "The host has ended the live stream.",
+  "watchLiveEndedByServer": "The server has ended the live stream.",
+  "watchLiveJoinFailed": "Unable to join ({code}): {message}",
+  "@watchLiveJoinFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "watchLiveJoinRoom": "Join Room",
+  "watchLiveJoinTimedOut": "Joining the live room timed out. Please try again.",
+  "watchLiveLeftRoom": "You have left the live room.",
+  "watchLivePlaybackFailed": "Playback failed ({code}): {message}",
+  "@watchLivePlaybackFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "watchLivePlaybackTimedOut": "Playback connection timed out. Check the room ID and your connection, then try again.",
+  "coGuestCancelTimedOut": "Cancelling the request timed out. Please rejoin the room.",
+  "deviceControlMicrophoneVolume": "Microphone volume",
+  "deviceControlSpeakerVolume": "Playback volume",
+  "basicBeautySmooth": "Smoothness",
+  "basicBeautyWhiteness": "Whitening",
+  "basicBeautyRuddy": "Rosiness",
+  "basicBeautyReset": "Reset",
+  "deviceControlOpenTimedOut": "Turning on {device} timed out. Please try again.",
+  "@deviceControlOpenTimedOut": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "audioEffectChanger": "Voice changer",
+  "audioEffectReverb": "Reverb",
+  "audioEffectOriginal": "Original",
+  "audioEffectChild": "Child",
+  "audioEffectGirl": "Little girl",
+  "audioEffectMan": "Deep male",
+  "audioEffectEthereal": "Ethereal",
+  "audioEffectNoReverb": "None",
+  "audioEffectKTV": "KTV",
+  "audioEffectMetallic": "Metallic",
+  "audioEffectDeep": "Deep",
+  "audioEffectLoud": "Resonant",
+  "audioEffectEarMonitor": "In-ear monitoring",
+  "audioEffectEarVolume": "Monitor volume",
+  "audioEffectHeadphoneHint": "Connect headphones and turn on the microphone to enable in-ear monitoring.",
+  "backgroundMusicBright": "Bright Rhythm",
+  "backgroundMusicAfternoon": "Afternoon Chords",
+  "backgroundMusicQuiet": "Quiet Moments",
+  "backgroundMusicPlay": "Play",
+  "backgroundMusicPause": "Pause",
+  "backgroundMusicResume": "Resume",
+  "backgroundMusicStop": "Stop",
+  "backgroundMusicLoading": "Loading…",
+  "backgroundMusicPlaying": "Playing",
+  "backgroundMusicPaused": "Paused",
+  "backgroundMusicIdle": "Not playing",
+  "backgroundMusicVolume": "Music volume",
+  "backgroundMusicProgress": "Playback position",
+  "backgroundMusicProgressValue": "{progress} of {duration}",
+  "@backgroundMusicProgressValue": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "backgroundMusicMissingFile": "The selected music file is unavailable.",
+  "backgroundMusicStartTimedOut": "Music did not start. Try again.",
+  "backgroundMusicPlaybackError": "Music playback failed ({code}).",
+  "@backgroundMusicPlaybackError": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "roomFeatureWorking": "Working…",
+  "roomFeatureTimedOut": "The operation timed out. Reopen the live room and try again.",
+  "roomFeatureFailed": "Operation failed ({code}): {message}",
+  "@roomFeatureFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "barrageInput": "Enter a comment",
+  "barrageSend": "Send Comment",
+  "barrageDisabled": "Comments are disabled",
+  "barrageInvalidText": "Enter a comment of 1–200 characters.",
+  "barrageSent": "Comment sent",
+  "likeSend": "Send Like",
+  "likeTotal": "Total likes: {count}",
+  "@likeTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSend": "Send 1 to the host",
+  "giftOption": "{gift} · {coins} coins",
+  "@giftOption": {
+    "placeholders": {
+      "gift": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "giftDisabled": "Gifts are disabled in this room",
+  "giftEmpty": "No gifts available",
+  "audienceJoined": "{user} joined the room",
+  "@audienceJoined": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceLeft": "{user} left the room",
+  "@audienceLeft": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceCount": "Online viewers: {count}",
+  "@audienceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "audienceMutedUser": "{user} · Muted",
+  "@audienceMutedUser": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceActiveUser": "{user} · Can comment",
+  "@audienceActiveUser": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceEmpty": "No viewers yet",
+  "audienceUnmute": "Allow Comments",
+  "audienceMute": "Mute Comments",
+  "audienceKick": "Remove from Room",
+  "audienceTitle": "Online viewers",
+  "coGuestManagementLayout": "Change Seat Layout",
+  "coGuestManagementDynamic": "Dynamic Grid",
+  "coGuestManagementFloat": "Floating Window",
+  "coGuestManagementGrid": "3×3 Grid",
+  "coGuestManagementColumn": "Fixed Window",
+  "coGuestManagementDisconnectAll": "Disconnect All Guests",
+  "coGuestManagementMicAllowed": "{user} · Microphone allowed",
+  "@coGuestManagementMicAllowed": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "coGuestManagementMicLocked": "{user} · Microphone locked",
+  "@coGuestManagementMicLocked": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "coGuestManagementEmpty": "No connected guests",
+  "coGuestManagementCount": "Connected guests: {count}",
+  "@coGuestManagementCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coGuestManagementMute": "Lock Microphone",
+  "coGuestManagementUnlock": "Unlock Microphone",
+  "coGuestManagementRemove": "Remove from Seat",
+  "statisticsConnected": "Live stream connected",
+  "statisticsDisconnected": "Live stream disconnected",
+  "statisticsVideoSize": "Video resolution",
+  "statisticsFPS": "Frame rate (fps)",
+  "statisticsVideoBitrate": "Video bitrate (kbps)",
+  "statisticsAudioBitrate": "Audio bitrate (kbps)",
+  "statisticsRTT": "Round-trip latency (ms)",
+  "statisticsPacketLoss": "Packet loss (%)",
+  "loginTitle": "Login",
+  "loginAppTitle": "Live API Example",
+  "loginSubtitle": "Sign in to start exploring",
+  "loginUserIDPlaceholder": "Enter User ID",
+  "loginUserIDLabel": "User ID",
+  "loginSignIn": "Log In",
+  "loginSigningIn": "Logging in…",
+  "loginInvalidUserID": "Enter a valid User ID without whitespace or control characters",
+  "loginLogOut": "Log Out",
+  "loginLogOutConfirmation": "Log out of the current account?",
+  "loginLogOutFailed": "Could not log out ({code}): {message}",
+  "@loginLogOutFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "Complete Profile",
+  "profileSubtitle": "Choose a nickname and avatar so others can recognize you",
+  "profileNicknamePlaceholder": "Enter a nickname",
+  "profileNicknameLabel": "Nickname",
+  "profileRandomNickname": "Random nickname",
+  "profileNicknameFormat": "User {number}",
+  "@profileNicknameFormat": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAvatar": "Current avatar",
+  "profileAvatarOption": "Avatar {count}",
+  "@profileAvatarOption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAvatarHint": "Swipe horizontally to choose more avatars",
+  "profileComplete": "Done",
+  "profileSaving": "Saving…",
+  "profileInvalidNickname": "Enter a nickname without line breaks or control characters",
+  "profileSaveFailed": "Could not save profile ({code}): {message}",
+  "@profileSaveFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "loginProfileUnavailable": "Signed in, but account information is unavailable. Please retry.",
+  "likePending": "Queued likes: {count}",
+  "@likePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginConfigurationRequired": "Test sign-in is not configured. Follow the Flutter README and relaunch the app.",
+  "commonError": "Operation failed. Please try again.",
+  "commonPermissionRestricted": "{device} access is restricted on this device.",
+  "@commonPermissionRestricted": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "loginTestSignatureHint": "UserSig is generated locally for testing only",
+  "channelError": "Channel error ({code}): {message}",
+  "@channelError": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "channelOr": "or",
+  "coGuestSending": "Sending request…",
+  "backgroundMusicTrack": "Track",
+  "deviceSwitchBack": "Switch to rear camera",
+  "deviceSwitchFront": "Switch to front camera",
+  "giftHost": "Go live to receive gifts",
+  "giftJoin": "Join to send gifts",
+  "giftReceived": "{sender} sent {gift} × {count}",
+  "@giftReceived": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "gift": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSent": "Gift sent to the host.",
+  "giftWaiting": "Waiting for gifts…",
+  "hostRoom": "Room ID: {id}",
+  "@hostRoom": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "likeLatest": "{sender} sent {count} likes",
+  "@likeLatest": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveListUntitled": "Untitled stream",
+  "statisticsLive": "Live activity",
+  "watchLivePlay": "Start playback",
+  "watchLiveStop": "Stop playback",
+  "audienceKickPrompt": "Remove {user} from this room?",
+  "@audienceKickPrompt": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  }
+}
