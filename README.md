@@ -14,6 +14,8 @@ ready to use out of the box.
 - **Call** — Audio / video calls, call history and offline push customization.
 - **Chat** — Conversation management, all message types (text, image, audio, video, file, quotes), contacts, groups and global search.
 
+[Live streaming API examples](example/README.md) — run the Flutter app on iOS or Android and explore 16 features with source links.
+
 ## Table of contents
 
 - [Get started](#get-started)
